@@ -2,25 +2,25 @@
 <html>
     
     <head>
+        <link rel="stylesheet" href="style.css">
         <title>Shopping List</title>
     </head>
     
     <body>
-        
+        <div class="container">
         <h1>Shopping List</h1>
         
         <!-- Stores -->
+        <div class="section">
         <h2>Stores</h2>
-        <select id="storeSelect" onchange="loadItems()"></select>
+        
+        <input id="storeName" placeholder="New store name">      
         <button onclick="addStore()">Add Store</button>
-        
-        <br><br>
-        
-        <input id="storeName" placeholder="New store name">
-        
-        <hr>
+        <select id="storeSelect" onchange="loadItems()"></select>
+        </div>
         
         <!-- Items -->
+        
         <h2>Items</h2>
         
     <input id="itemName" placeholder ="Item Name">
@@ -80,12 +80,17 @@
                             const li = document.createElement("li");
                             
                             li.innerHTML = `
-                            <input type="checkbox" ${item.checked == 1 ? "checked" : ""}
-                            onchange="toggleItem(${item.id}, this.checked)">
-                            <span style="${item.checked == 1 ? 'text-decoration: line-through;' : ''}">
-                            ${item.name} (${item.quantity})
-                            <button onclick="deleteItem(${item.id})">Delete Item</button>
-                            `;
+                                <div class="item-left">
+                                <input type="checkbox" ${item.checked == 1 ? "checked" : ""}
+                                onchange="toggleItem(${item.id}, this.checked)">
+    
+                                <span class="item-text"
+                                style="${item.checked == 1 ? 'text-decoration: line-through; opacity: 0.5;' : ''}">
+                                ${item.name} (${item.quantity})
+                                </span>
+                                </div>
+
+                                <button class="delete-btn" onclick="deleteItem(${item.id})">Delete </button>`;
                             
                             list.appendChild(li);
             });
