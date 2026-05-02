@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+    
+    <head>
+        <title>Shopping List</title>
+    </head>
+    
+    <body>
+        
+        <h1>Shopping List</h1>
+        
+        <!-- Stores -->
+        <h2>Stores</h2>
+        <select id="storeSelect" onchange="loadItems()"></select>
+        <button onclick="addStore()">Add Store</button>
+        
+        <br><br>
+        
+        <input id="storeName" placeholder="New store name">
+        
+        <hr>
+        
+        <!-- Items -->
+        <h2>Items</h2>
+        
+    <input id="itemName" placeholder ="Item Name">
+    <input id="itemQty" placeholder="Quantity">
+    <button onclick="addItem()">Add Item </button>
+    
+    <ul id="itemsList"></ul>
+    
+    <script>
+        const baseUrl = "http://localhost/ShoppingList/index.php/api";
+        
+        function loadStores()
+        {
+            fetch(`${baseUrl}/stores`)
+                    .then(res => res.json())
+                    .then(data => {
+                        const select = document.getElementById("storeSelect");
+                        select.innerHTML="";
+                        
+                        data.forEach(store => {
+                            const option = document.createElement("option");
+                            option.value = store.id;
+                            option.textContent = store.name;
+                            select.appendChild(option);
+                        });
+                        loadItems();
+                    });
+        }
+        
+        function addStore()
+        {
+            const name = document.getElementById("storeName").value;
+            
+            fetch(`${baseUrl}/stores`,
+            {
+                method : "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({name})
+            })
+                    .then(()=>{
+                        document.getElementById("storeName").value = "";
+                        loadStores();
+            });
+        }
+        
+        function loadItems()
+        {
+            const storeId = document.getElementById("storeSelect").value;
+            
+            fetch(`${baseUrl}/stores/${storeId}/items`)
+                    .then(res => res.json())
+                    .then(data => {
+                        const list = document.getElementById("itemsList");
+                        list.innerHTML = "";
+                        
+                        data.forEach(item => {
+                            const li = document.createElement("li");
+                            
+                            li.innerHTML = `
+                            <input type="checkbox" ${item.checked == 1 ? "checked" : ""}
+                            onchange="toggleItem(${item.id}, this.checked)">
+                            <span style="${item.checked == 1 ? 'text-decoration: line-through;' : ''}">
+                            ${item.name} (${item.quantity})
+                            <button onclick="deleteItem(${item.id})">Delete Item</button>
+                            `;
+                            
+                            list.appendChild(li);
+            });
+            });
+        }
+        
+        function addItem()
+        {
+            const storeId = document.getElementById("storeSelect").value;
+            const name = document.getElementById("itemName").value;
+            const quantity = document.getElementById("itemQty").value;
+            
+            fetch(`${baseUrl}/stores/${storeId}/items`,
+            {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({name, quantity})
+            })
+                    .then(()=> {
+                        document.getElementById("itemName").value = "";
+                        document.getElementById("itemQty").value = "";
+                        loadItems();
+                    });
+        }
+        
+        function toggleItem(id, checked)
+        {
+            fetch(`${baseUrl}/items/${id}`,
+            {
+                method: "PUT",
+                headers: {"Content-type": "application/json"},
+                body: JSON.stringify({checked: checked ? 1 : 0})
+            })
+                    .then(() => loadItems());
+        }
+        
+        function deleteItem(id)
+        {
+            fetch(`${baseUrl}/items/${id}`,
+            {
+                method: "DELETE"
+            })
+                    .then (() => loadItems());
+        }
+        
+        loadStores();
+    </script>
+    </body>
+</html>

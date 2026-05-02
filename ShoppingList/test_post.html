@@ -34,5 +34,30 @@ function deleteStore() {
 }
 </script>
 
+<button onclick="addItem()">Add Item</button>
+
+<script>
+function addItem() {
+    fetch("http://localhost/ShoppingList/index.php/api/stores/1/items", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            name: "Milk",
+            quantity: 2
+        })
+    })
+    .then(async res => {
+        console.log("STATUS:", res.status);
+        const text = await res.text();
+        console.log("RESPONSE:", text);
+    })
+    .catch(err => {
+        console.error("ERROR:", err);
+    });
+}
+</script>
+
 </body>
 </html>

@@ -51,7 +51,12 @@ if ($request === '/ShoppingList/index.php/api/stores' && $method === 'POST')
     {
         $store_id = $matches[1];
         
-        $stmt = $pdo->prepare("SELECT * FROM items WHERE store_id = :store_id");
+        $stmt = $pdo->prepare("SELECT
+                                id AS id,
+                                name AS name,
+                                quantity AS quantity,
+                                checked AS checked
+                 FROM items WHERE store_id = :store_id");
         $stmt->execute
                 ([
                     "store_id" => $store_id
@@ -64,19 +69,18 @@ if ($request === '/ShoppingList/index.php/api/stores' && $method === 'POST')
     }
     
 //Add Items
-if (preg_match('#^/ShoppingList/index.php/api/stores/(\d+)/items$#', $request, $matches) && method === 'POST') 
+if (preg_match('#^/ShoppingList/index.php/api/stores/(\d+)/items$#', $request, $matches) && $method === 'POST') 
 {
     $store_id = $matches[1];
     $data = json_decode(file_get_contents("php://input"), true);
     
     if (!isset($data['name']))
     {
-        echo json_encode(['name']);
+        echo json_encode(["error" => "Name Is Required!"]);
         exit;
     }
     
-    $stmt = $pdo->prepare
-            (" 
+    $stmt = $pdo->prepare(" 
                 INSERT INTO items (store_id, name, quantity)
                 VALUES (:store_id, :name, :quantity)
             ");
@@ -89,6 +93,27 @@ if (preg_match('#^/ShoppingList/index.php/api/stores/(\d+)/items$#', $request, $
             ]);
     
     echo json_encode(["message" => "Item Added!"]);
+    exit;
+}
+
+// Item Checkbox
+if (preg_match('#^/ShoppingList/index.php/api/items/(\d+)$#', $request, $matches) && $method === 'PUT')
+{
+    $id = $matches[1];
+    $data = json_decode(file_get_contents("php://input"), true);
+    
+    $stmt = $pdo->prepare("
+        UPDATE items
+        SET checked = :checked
+        WHERE id = :id
+        ");
+    
+    $stmt->execute([
+        "checked" => $data['checked'] ?? 0,
+        "id" => $id
+    ]);
+    
+    echo json_encode(["message" => "Item Updated!"]);
     exit;
 }
 
@@ -110,9 +135,20 @@ if (preg_match('#^/ShoppingList/index.php/api/stores/(\d+)$#', $request, $matche
     ]);
     
     exit;
-    
-    
-
 }  
+
+// Delete Item
+if (preg_match('#^/ShoppingList/index.php/api/items/(\d+)$#', $request, $matches) && $method === 'DELETE')
+{
+    $id = $matches[1];
+    
+    $stmt = $pdo->prepare("DELETE FROM items WHERE id = :id");
+    $stmt->execute([
+        "id" => $id
+    ]);
+    
+    echo json_encode(["message" => "Item Deleted!"]);
+    exit;
+}
 // Default- Route Not Found
 echo json_encode(["error" => "Route Not Found"]);
